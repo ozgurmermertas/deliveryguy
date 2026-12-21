@@ -1,0 +1,40 @@
+# DeliveryGuy — Moto Kurye 50cc
+
+Tarayıcıda çalışan, üçüncü şahıs kameralı 3D kurye oyunu (Three.js). Bir Türk sahil şehrinde scooter'la yemek siparişi taşıyorsun.
+
+## Nasıl oynanır
+
+`index.html` dosyasını tarayıcıda aç, ya da GitHub Pages'i açıp sayfayı ziyaret et. Kurulum gerekmez; Three.js CDN'den yüklenir.
+
+## Özellikler
+
+- Sokak adları ve kapı numaraları olan şehir, apartmanlar, müstakil evler, parklar, Saat Kulesi meydanı, Kordon ve feribot
+- Lezzet Durağı'ndan paketi al, doğru adrese ve daireye teslim et
+- Müşteri notları (zile basmayın, kapıya bırakın…) ve bazen yanlış adres
+- Telefon: sipariş bildirimleri, müşteriyi arama, mesajlar
+- Trafik ışıkları, çift şerit, laf atan şoförler, kırılabilen dikiz aynaları
+- Güneşli / bulutlu / yağmurlu hava
+- Benzin ve Kordon Petrol benzinliği
+- Hız Moto & Giyim: yeni motorlar, parçalar, mont, kask ve motor rengi
+- Mini harita ve büyük harita
+
+## Kontroller
+
+| Tuş | İşlev |
+| --- | --- |
+| Fare | Kamerayı çevir (ekrana tıkla), tekerlek: yakınlaştır |
+| W A S D | Sür / yürü |
+| Boşluk | Fren |
+| Shift | Koş |
+| F | Motora bin / in |
+| E | Kapıdan gir, paketi al, teslim et, benzin al, alışveriş |
+| T | Telefon |
+| M | Büyük harita |
+| C | Sigara yak / söndür |
+| H | Korna |
+| B | Benzin bidonu |
+| 1–4 | Kapıda: zil, kapı, ara, kapıya bırak |
+| P | Duraklat |
+| N | Ses |
+
+Sigara sağlığa zararlıdır.
