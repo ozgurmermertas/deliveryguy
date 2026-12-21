@@ -449,12 +449,56 @@ function buildCity(){
     let odd=1,even=2;for(const b of arr){const isOdd=ax==='h'?b.f.z===-1:b.f.x===1;if(isOdd){b.num=odd;odd+=2}else{b.num=even;even+=2}}}
   for(const b of buildings){if(b.type==='apt')buildApt(b);else if(b.type==='house')buildHouse(b);else if(b.type==='shop')buildLezzet(b);else if(b.type==='moto')buildMoto(b);else buildGas(b)}
   buildRoads();buildSignals();buildStreetFurniture();buildHills();buildInteriors();
-  CUR.build(world);buildTrees();
+  CUR.build(world);if(APTMOD)buildAptInstances(world);buildTrees();
   for(const pg of AT.pages)pg.t.needsUpdate=true;
   world.traverse(o=>{o.matrixAutoUpdate=false;o.updateMatrix()});
 }
 
-function buildApt(b){
+/* ===== Blender apartman modülleri ===== */
+let APTMOD=null;const APTI={};
+const APT_VCOL={Cati:0x4a4b4e,Beton:0xa3a19a,Korkuluk:0x2a2c30,Cerceve:0xf1f1ec,Klima:0xe6e8e8,Kiremit:0xb4532f,Panjur:0x8b9094,Taban_Tas:0x6f6963,Kapi_Ahsap:0x6e4428};
+const APT_ACC=['#b5502e','#8e8478','#f4efe6','#5f7380','#a35a3c','#5d6b4f','#c9b79c','#7a4a3a'];
+function mergeGeos(list,col){if(!list.length)return null;let n=0;const ni=list.map(o=>{const g=o.g.index?o.g.toNonIndexed():o.g;n+=g.attributes.position.count;return{g,c:o.c}});
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),Cc=col?new Float32Array(n*3):null;let k=0;
+  for(const {g,c} of ni){const p=g.attributes.position.array,nn=g.attributes.normal.array;P.set(p,k*3);N.set(nn,k*3);if(Cc){const cl=new THREE.Color(c);for(let i=0;i<g.attributes.position.count;i++){Cc[(k+i)*3]=cl.r;Cc[(k+i)*3+1]=cl.g;Cc[(k+i)*3+2]=cl.b}}k+=g.attributes.position.count}
+  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.BufferAttribute(P,3));out.setAttribute('normal',new THREE.BufferAttribute(N,3));if(Cc)out.setAttribute('color',new THREE.BufferAttribute(Cc,3));out.computeBoundingSphere();return out}
+function prepAptMods(root){root.updateMatrixWorld(true);const mods={};
+  for(const node of root.children){const inv=new THREE.Matrix4().copy(node.matrixWorld).invert(),L={tint:[],acc:[],fix:[],glass:[]};
+    node.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));const nm=(o.material&&o.material.name||'').replace(/\.\d+$/,'');
+      if(nm==='Siva')L.tint.push({g});else if(nm==='Vurgu')L.acc.push({g});else if(nm==='Cam')L.glass.push({g});else L.fix.push({g,c:APT_VCOL[nm]??0x999999})});
+    mods[node.name]={tint:mergeGeos(L.tint),acc:mergeGeos(L.acc),fix:mergeGeos(L.fix,true),glass:mergeGeos(L.glass)}}
+  for(const k of ['Zemin_Konut','Zemin_Dukkan','Kat_A','Kat_B','Cati_A','Cati_B'])if(!mods[k]||!mods[k].fix)return null;
+  return mods}
+function loadGLB(url,b64url){return new Promise(res=>{if(!THREE.GLTFLoader){res(null);return}let done=false;const fin=v=>{if(!done){done=true;res(v)}};const t=setTimeout(()=>fin(null),30000);
+  const L=new THREE.GLTFLoader(),ok=gl=>{clearTimeout(t);fin(gl)},fail=()=>{clearTimeout(t);fin(null)};
+  const fromText=()=>fetch(b64url).then(r=>{if(!r.ok)throw 0;return r.text()}).then(tx=>{const bin=atob(tx.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);L.parse(u.buffer,'',ok,fail)}).catch(fail);
+  try{L.load(url,ok,undefined,fromText)}catch(e){fromText()}})}
+function loadAptMods(){return loadGLB('apt_modules.glb','apt-modules-glb.b64.txt').then(gl=>{if(gl){try{APTMOD=prepAptMods(gl.scene)}catch(e){console.warn(e);APTMOD=null}}})}
+function aptPut(mod,F,y,pl,ac){const a=APTI[mod]||(APTI[mod]=[]);a.push({m:new THREE.Matrix4().multiplyMatrices(F,new THREE.Matrix4().makeTranslation(0,y,2)),pl,ac})}
+const APT_TINTM=new THREE.MeshLambertMaterial({color:0xffffff}),APT_GLASSM=new THREE.MeshPhongMaterial({color:0x2e4a63,specular:0x9fb4c8,shininess:90});
+function buildAptInstances(parent){for(const k in APTI){const arr=APTI[k],md=APTMOD[k];if(!arr.length||!md)continue;
+  for(const [cls,mat,colKey] of [['tint',APT_TINTM,'pl'],['acc',APT_TINTM,'ac'],['fix',VCMAT,null],['glass',APT_GLASSM,null]]){const g=md[cls];if(!g)continue;
+    const im=new THREE.InstancedMesh(g,mat,arr.length);arr.forEach((it,i)=>{im.setMatrixAt(i,it.m);if(colKey)im.setColorAt(i,it[colKey])});
+    if(im.instanceColor)im.instanceColor.needsUpdate=true;im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;im.castShadow=cls!=='glass';im.receiveShadow=true;parent.add(im)}}}
+function buildAptGLB(b){
+  const F=b.F,n=b.floors,h=n*3,v=b.v,pl=new THREE.Color(WALLC[v%WALLC.length]),ac=new THREE.Color(APT_ACC[(v*3+1)%APT_ACC.length]);
+  const kat=b.style===0?'Kat_B':'Kat_A';
+  aptPut(b.com?'Zemin_Dukkan':'Zemin_Konut',F,0,pl,ac);for(let k=1;k<n;k++)aptPut(kat,F,k*3,pl,ac);aptPut(b.tile?'Cati_B':'Cati_A',F,h,pl,ac);
+  if(kat==='Kat_A'){for(let k=1;k<n;k++)for(const ux of [-3.6,3.6]){const y=k*3,uw=4.2,r=srand();
+    if(r<0.3){bx(F,PLANTM,0.45,0.55,0.45,ux-uw/2+0.45,y+0.44,8.4);bx(F,SOIL,0.4,0.3,0.4,ux-uw/2+0.45,y+0.31,8.4)}
+    else if(r<0.55){bx(F,METAL,uw*0.7,0.03,0.03,ux-0.3,y+1.85,8.75);for(let q=0;q<4;q++)bx(F,CLOTHM[Math.floor(srand()*CLOTHM.length)],0.38,0.5,0.03,ux-uw*0.32+q*uw*0.17,y+1.57,8.75)}
+    if(srand()<0.15)put(CYLG,WHITEM,F,ux-uw/2+0.4,y+1.45,9.5,0.35,0.06,0.35,0,-1.2)}}
+  for(let q=0;q<1+Math.floor(srand()*3);q++){const s=srand()<0.5?-1:1,k=Math.floor(srand()*n),z=-1+srand()*6;bx(F,ACM,0.36,0.62,0.86,s*6.2,k*3+0.75,z);bx(F,METAL,0.02,0.4,0.6,s*6.39,k*3+0.75,z)}
+  bx(F,LAMPON,0.16,0.24,0.1,1.25,2.35,8.06);
+  if(b.com)face(F,plateCell(b.aptName+' Apt.',b.num,shortName(b.street.name)),WHITEM,1.0,0.62,0.05,-1.45,2.2,8.04,true);else face(F,plateCell(b.aptName+' Apt.',b.num,shortName(b.street.name)),WHITEM,1.3,0.8,0.05,-2.0,2.15,8.04,true);
+  if(b.com){for(let q=0;q<2;q++){const sx=q?4:-4,k=b.shopK[q],col=SHOPS[k][1];
+    face(F,storeCell(k),M(0x2a2d33),3.6,2.5,0.14,sx,1.4,8.07);face(F,shopSignCell(k),M(col),3.8,0.5,0.22,sx,2.78,8.13,true);
+    const st=stripeCell(col);bx(F,[M(col),M(col),st.lam,M(col),M(col),M(col)],3.8,0.06,1.3,sx,2.45,8.72,{uvs:[null,null,st.uv]},0,0.3)}}
+  else for(const sx of [-3.8,3.8])if(srand()<0.6){bx(F,PLANTM,1.6,0.5,0.5,sx,0.5,9.35);bx(F,STEPM,1.7,0.3,0.6,sx,0.3,9.35)}
+  b.box=colL(F,-6.15,6.15,-4.15,8.15,h+3);
+  colL(F,-1.6,1.6,8.0,9.6,3.2,{cam:true,y0:2.5});
+}
+function buildApt(b){if(APTMOD)return buildAptGLB(b);
   const F=b.F,n=b.floors,h=n*3,v=b.v,wm=APTM[v],sv=[1,(h+0.15)/6,0,0];
   bx(F,[wm,wm,ROOFM,ROOFM,wm,wm],12,h+0.15,12,0,(h+0.15)/2,2,{uvs:[sv,sv,null,null,sv,sv]});
   bx(F,PLINTH,12.3,0.6,12.3,0,0.3,2);
@@ -1432,9 +1476,10 @@ function loop(now){
   renderer.render(scene,camera);
 }
 function boot(){
-  try{buildCity()}catch(err){$('loadTxt').textContent='Bir hata oluştu: '+err.message;console.error(err);return}
-  $('loadTxt').textContent='Motor modeli yükleniyor…';
-  loadScooter().then(boot2);
+  $('loadTxt').textContent='Modeller yükleniyor…';
+  Promise.all([loadAptMods(),loadScooter()]).then(()=>{
+    try{buildCity()}catch(err){$('loadTxt').textContent='Bir hata oluştu: '+err.message;console.error(err);return}
+    boot2()});
 }
 function boot2(){
   try{

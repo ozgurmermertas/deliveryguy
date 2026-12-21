@@ -39,4 +39,8 @@ Oyun `scooter.glb` modelini yüklediği için bir web sunucusu üzerinden açıl
 | P | Duraklat |
 | N | Ses |
 
+## Modeller
+- `scooter.glb` — ilk motor (50cc teslimat scooter'ı)
+- `apt_modules.glb` — Blender'da yapılmış modüler apartman parçaları (zemin kat konut/dükkân, iki tip kat, düz ve kiremit çatı). Oyun her apartmanı kat sayısına göre bu parçaları üst üste dizerek kurar ve sıva/vurgu rengini değiştirir.
+
 Sigara sağlığa zararlıdır.
