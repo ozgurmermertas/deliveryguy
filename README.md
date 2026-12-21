@@ -42,5 +42,6 @@ Oyun `scooter.glb` modelini yüklediği için bir web sunucusu üzerinden açıl
 ## Modeller
 - `scooter.glb` — ilk motor (50cc teslimat scooter'ı)
 - `apt_modules.glb` — Blender'da yapılmış modüler apartman parçaları (zemin kat konut/dükkân, iki tip kat, düz ve kiremit çatı). Oyun her apartmanı kat sayısına göre bu parçaları üst üste dizerek kurar ve sıva/vurgu rengini değiştirir.
+- `kurye_karakter.glb` — Blender'da yapılmış karakter parçaları (yüzlü kafa, bıyık, kısa/uzun saç, kurye montu, sade gömlek, kollar, bacaklar, açık yüzlü kask). Hem kurye hem yayalar bu parçalardan kurulur.
 
 Sigara sağlığa zararlıdır.
