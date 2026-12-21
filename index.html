@@ -213,6 +213,7 @@ body.pre #phone{display:none}
 <div id="fade"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
 /* ================= yardımcılar ================= */
@@ -251,7 +252,7 @@ const LINES={
  horn:['Ne korna çalıyorsun, kayıttasın!','Bana mı korna çalıyorsun sen?','Sabır sabır…']
 };
 const SHOPS=[['BAKKAL','#2e7d32'],['ECZANE','#c62828'],['FIRIN','#a0522d'],['BERBER','#1565c0'],['KUAFÖR','#ad1457'],['EMLAK','#37474f'],['MANAV','#558b2f'],['KASAP','#8e1b1b'],['KIRTASİYE','#e09a0b'],['TERZİ','#5d4037'],['ÇAY OCAĞI','#bf360c'],['BÜFE','#00838f'],['TEKEL','#283593'],['LOKANTA','#d84315'],['SİMİTÇİ','#e65100'],['ZÜCCACİYE','#6a1b9a'],['ELEKTRONİK','#0277bd'],['KUYUMCU','#9a7208'],['OPTİK','#455a64'],['ÇİÇEKÇİ','#c2185b']];
-const BIKES={k50:{n:'Kurye 50',d:'Emektar 50cc scooter. Az yakar, az kaçar.',p:0,max:18,acc:5.5,tank:6,use:0.006,snd:34},
+const BIKES={k50:{n:'Kurye 50',d:'Mat siyah teslimat scooter\'ı, çantası üstünde. Az yakar.',p:0,max:18,acc:5.5,tank:6,use:0.006,snd:34},
  s125:{n:'Şimşek 125',d:'Büyük scooter, ön camlı. Şehrin kralı.',p:1800,max:24,acc:7.2,tank:8,use:0.008,snd:30},
  k250:{n:'Kartal 250',d:'Çıplak motosiklet. Bulvarda uçarsın.',p:4500,max:31,acc:9.5,tank:13,use:0.012,snd:25},
  t400:{n:'Turbo 400',d:'Grenajlı spor motor. Sipariş soğumaz.',p:9000,max:38,acc:12,tank:17,use:0.016,snd:31}};
@@ -745,8 +746,17 @@ function makePerson(o){
   return{g,legL,legR,armL,armR,head,torso,helmet,ears};
 }
 const PM={shirt:new THREE.MeshLambertMaterial({color:0xe8622c}),pants:new THREE.MeshLambertMaterial({color:0x2a2f3a}),helm:new THREE.MeshLambertMaterial({color:0xf4f4f4}),chrome:new THREE.MeshPhongMaterial({color:0xd8dde3,shininess:120,specular:0xffffff}),skin:new THREE.MeshLambertMaterial({color:0xdcaa82})};
+function addNeon(g,lean){const nm=new THREE.MeshBasicMaterial({color:0x22e8ff,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false});const p=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.4),nm);p.rotation.x=-Math.PI/2;p.position.y=0.04;g.add(p);
+  const bar=new THREE.Mesh(BOXG,new THREE.MeshBasicMaterial({color:0x22e8ff}));bar.scale.set(0.05,0.05,1.2);bar.position.set(0,0.3,0);lean.add(bar)}
+let SCOOTER=null;
+function prepScooter(sc){sc.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(sc),sz=bb.getSize(new V3()),k=1.95/Math.max(sz.z,0.001);
+  sc.traverse(o=>{if(o.isMesh){const mp=o.material&&o.material.map;if(mp){mp.encoding=THREE.LinearEncoding;mp.anisotropy=8}o.material=new THREE.MeshLambertMaterial({map:mp||null,color:mp?0xffffff:0x222222});o.castShadow=true;o.receiveShadow=true}});
+  const h=new THREE.Group();h.add(sc);sc.scale.multiplyScalar(k);sc.position.set(-(bb.min.x+bb.max.x)/2*k,-bb.min.y*k,-(bb.min.z+bb.max.z)/2*k);return h}
+function loadScooter(){return new Promise(res=>{if(!THREE.GLTFLoader){res();return}let done=false;const fin=()=>{if(!done){done=true;res()}};const t=setTimeout(fin,30000);
+  try{new THREE.GLTFLoader().load('scooter.glb',gl=>{SCOOTER=prepScooter(gl.scene);clearTimeout(t);if(booted)rebuildBike();fin()},ev=>{if(ev.total&&!booted)$('loadTxt').textContent=`Motor modeli yükleniyor… %${Math.round(ev.loaded/ev.total*100)}`},()=>{clearTimeout(t);fin()})}catch(e){fin()}})}
 function makeBike(model,col,neon){
   const g=new THREE.Group(),lean=new THREE.Group();g.add(lean);
+  if(model==='k50'&&SCOOTER){lean.add(SCOOTER.clone());if(neon)addNeon(g,lean);return{g,lean,wf:new THREE.Object3D(),wr:new THREE.Object3D(),seat:0.86,rz:-0.16}}
   const body=new THREE.MeshLambertMaterial({color:col}),dark=M(0x22252b),chrome=M(0xb8bec7),black=M(0x111111),gray=M(0x555a60),light=new THREE.MeshBasicMaterial({color:0xfff6c4});
   const add=(w,h,d,m,x,y,z,rx)=>{const b=box3(w,h,d,m,x,y,z,lean,true);if(rx)b.rotation.x=rx;return b};
   const wheel=(r,z)=>{const wg=new THREE.CylinderGeometry(r,r,0.14,18);wg.rotateZ(Math.PI/2);const w=new THREE.Mesh(wg,black);w.position.set(0,r,z);w.castShadow=true;lean.add(w);const hg=new THREE.CylinderGeometry(r*0.45,r*0.45,0.16,10);hg.rotateZ(Math.PI/2);w.add(new THREE.Mesh(hg,chrome));return w};
@@ -773,8 +783,7 @@ function makeBike(model,col,neon){
   add(0.5,0.05,0.5,dark,0,boxY-0.29,boxZ+0.02);
   const plate=texMat(canvasTex(128,64,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#1d4fa0';c.fillRect(0,0,16,h);c.fillStyle='#111';c.font='800 22px Rubik, sans-serif';c.textAlign='center';c.fillText('17 KRY 50',70,40)}));
   const pm=new THREE.Mesh(BOXG,[black,black,black,black,black,plate]);pm.scale.set(0.34,0.17,0.02);pm.position.set(0,0.78,boxZ-0.06);lean.add(pm);
-  if(neon){const nm=new THREE.MeshBasicMaterial({color:0x22e8ff,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false});const p=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.4),nm);p.rotation.x=-Math.PI/2;p.position.y=0.04;g.add(p);
-    const bar=new THREE.Mesh(BOXG,new THREE.MeshBasicMaterial({color:0x22e8ff}));bar.scale.set(0.05,0.05,1.2);bar.position.set(0,0.3,0);lean.add(bar)}
+  if(neon)addNeon(g,lean);
   return{g,lean,wf,wr,seat,rz};
 }
 
@@ -1029,7 +1038,7 @@ function renderStore(){
   else if(stTab==='part')items=PARTS.map(p=>`<div class="it" data-id="${p.id}"><b>${esc(p.n)}</b><small>${esc(p.d)}</small>${has(p.id)?'<button class="own" disabled>Takılı</button>':`<button data-act="buy" ${S.money<p.p?'disabled':''}>Satın al · ${p.p}₺</button>`}</div>`);
   else if(stTab==='jacket')items=JACKETS.map(j=>`<div class="it" data-id="${j.id}"><div class="sw" style="background:#${j.c.toString(16).padStart(6,'0')}"></div><b>${esc(j.n)}</b>${btn(S.own.jacket.includes(j.id),S.eq.jacket===j.id,j.p,'Giy')}</div>`);
   else if(stTab==='helmet')items=HELMETS.map(j=>`<div class="it" data-id="${j.id}"><div class="sw" style="background:#${j.c.toString(16).padStart(6,'0')}"></div><b>${esc(j.n)}</b>${btn(S.own.helmet.includes(j.id),S.eq.helmet===j.id,j.p,'Tak')}</div>`);
-  else if(stTab==='color')items=COLORS.map(j=>`<div class="it" data-id="${j.id}"><div class="sw" style="background:#${j.c.toString(16).padStart(6,'0')}"></div><b>${esc(j.n)}</b>${btn(S.own.color.includes(j.id),S.eq.color===j.id,j.p,'Boya')}</div>`);
+  else if(stTab==='color')items=(S.eq.bike==='k50'&&SCOOTER?['<div class="it"><b>Not</b><small>Kurye 50 mat siyah kalır; aldığın boyalar diğer motorlarda görünür.</small></div>']:[]).concat(COLORS.map(j=>`<div class="it" data-id="${j.id}"><div class="sw" style="background:#${j.c.toString(16).padStart(6,'0')}"></div><b>${esc(j.n)}</b>${btn(S.own.color.includes(j.id),S.eq.color===j.id,j.p,'Boya')}</div>`));
   else items=MARKET.map(m=>`<div class="it" data-id="${m.id}"><b>${esc(m.n)}</b><small>${esc(m.d)}</small><div class="st"><span>${m.id==='sigara'?'Elinde: '+S.cigs:m.id==='bidon'?'Elinde: '+S.bidon:''}</span></div><button data-act="buy" ${S.money<m.p?'disabled':''}>Satın al · ${m.p}₺</button></div>`);
   $('stList').innerHTML=items.join('');
 }
@@ -1420,8 +1429,13 @@ function loop(now){
   renderer.render(scene,camera);
 }
 function boot(){
+  try{buildCity()}catch(err){$('loadTxt').textContent='Bir hata oluştu: '+err.message;console.error(err);return}
+  $('loadTxt').textContent='Motor modeli yükleniyor…';
+  loadScooter().then(boot2);
+}
+function boot2(){
   try{
-    buildCity();createActors();makeClouds();makeFerry();prerenderMap();
+    createActors();makeClouds();makeFerry();prerenderMap();
     player.g.position.copy(P.pos);bikeM.g.position.copy(bike.pos);bikeM.g.rotation.y=bike.yaw;
     const fin=d=>{if(booted)return;applySave(d);rebuildBike();applyLook();renderPhone();booted=true;$('goBtn').disabled=false;$('loadTxt').textContent='Hazır. Klavye ve fare ile oynanır.'};
     if(window.claude?.hot?.ready){window.claude.hot.ready(fin);setTimeout(()=>fin({}),2500)}else fin(window.claude?.hot?.data??{});

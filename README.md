@@ -4,9 +4,11 @@ Tarayıcıda çalışan, üçüncü şahıs kameralı 3D kurye oyunu (Three.js).
 
 ## Nasıl oynanır
 
-`index.html` dosyasını tarayıcıda aç, ya da GitHub Pages'i açıp sayfayı ziyaret et. Kurulum gerekmez; Three.js CDN'den yüklenir.
+Oyun `scooter.glb` modelini yüklediği için bir web sunucusu üzerinden açılmalı: GitHub Pages'i aç ya da klasörde `npx serve` / `python -m http.server` çalıştırıp tarayıcıdan gir. Model yüklenemezse oyun basit kutu modelli scooter'la açılır. Three.js CDN'den yüklenir.
 
 ## Özellikler
+
+- Başlangıç motoru gerçek 3D model: mat siyah teslimat scooter'ı (`scooter.glb`, oyun için 70 bin üçgene sadeleştirildi)
 
 - Sokak adları ve kapı numaraları olan şehir, apartmanlar, müstakil evler, parklar, Saat Kulesi meydanı, Kordon ve feribot
 - Lezzet Durağı'ndan paketi al, doğru adrese ve daireye teslim et
