@@ -307,8 +307,8 @@ vec3 cmRad(float y,float r){return mix(hemisphereLights[0].groundColor,mix(hemis
 {const k='lights_fragment_begin';let c=THREE.ShaderChunk[k].split('RE_Direct( directLight').join('if(directLight.visible&&directLight.color.g>0.0002)RE_Direct( directLight');const a=c.indexOf('#if ( NUM_HEMI_LIGHTS > 0 )'),b=c.indexOf('#endif',a);
 c=c.slice(0,a)+'#if NUM_HEMI_LIGHTS > 1\nirradiance+=cmIrr(dot(geometry.normal,hemisphereLights[0].direction));\n'+c.slice(b);c=c.replace('vec3 radiance = vec3( 0.0 );','vec3 radiance = vec3( 0.0 );\n#if NUM_HEMI_LIGHTS > 1\nradiance+=cmRad(dot(reflect(-geometry.viewDir,geometry.normal),hemisphereLights[0].direction),material.specularRoughness);\n#endif');THREE.ShaderChunk[k]=c}
 /* düşük ayarlarda 4 örnekli gölge (yarıçap eksi ise) */
-{const k='shadowmap_pars_fragment',a='#elif defined( SHADOWMAP_TYPE_PCF_SOFT )',c=THREE.ShaderChunk[k];THREE.ShaderChunk[k]=c.replace(a,a+`
-if(shadowRadius<0.0){vec2 ts=vec2(1.0)/shadowMapSize,q=shadowCoord.xy,w=fract(q*shadowMapSize+0.5);q-=w*ts;return mix(mix(texture2DCompare(shadowMap,q,shadowCoord.z),texture2DCompare(shadowMap,q+vec2(ts.x,0.0),shadowCoord.z),w.x),mix(texture2DCompare(shadowMap,q+vec2(0.0,ts.y),shadowCoord.z),texture2DCompare(shadowMap,q+ts,shadowCoord.z),w.x),w.y);}`)}
+{const k='shadowmap_pars_fragment',a='#elif defined( SHADOWMAP_TYPE_PCF_SOFT )',v='#elif defined( SHADOWMAP_TYPE_VSM )',c=THREE.ShaderChunk[k];THREE.ShaderChunk[k]=c.replace(a,a+`
+if(shadowRadius<0.0){vec2 ts=vec2(1.0)/shadowMapSize,q=shadowCoord.xy,w=fract(q*shadowMapSize+0.5);q-=w*ts;shadow=mix(mix(texture2DCompare(shadowMap,q,shadowCoord.z),texture2DCompare(shadowMap,q+vec2(ts.x,0.0),shadowCoord.z),w.x),mix(texture2DCompare(shadowMap,q+vec2(0.0,ts.y),shadowCoord.z),texture2DCompare(shadowMap,q+ts,shadowCoord.z),w.x),w.y);}else{`).replace(v,'}\n'+v)}
 const CM_VH=`varying vec3 vWP;varying vec3 vOP;varying vec3 vON;varying vec2 vUvm;varying float vMt;varying float vLit;uniform float uTime;
 #ifdef CM_ATTR
 attribute vec2 uvm;attribute float mt;
@@ -1337,7 +1337,7 @@ function applyNight(inside){
   renderer.toneMappingExposure=lerp(0.76,1.4,n)*lerp(1,1.12,W.rain*day);
   uLeaf.value.copy(sun.color).multiplyScalar(lerp(0.02,0.26,day)*(1-W.rain*0.5));
   poolMat.opacity=0.10*smooth(0.35,0.9,n);haloMat.opacity=0.55*smooth(0.35,0.9,n);beamMat.opacity=0.30*smooth(0.3,0.8,n+W.rain*0.3);
-  u.cc.value.lerp(DUSKH,dusk*0.55).multiplyScalar(lerp(0.2,1,day)).lerp(NHOR,n*0.6);u.cs.value.lerp(DUSKT,dusk*0.5).multiplyScalar(lerp(0.14,1,day)).lerp(NHOR,n*0.5);setAmbient(false,lerp(1.05,1.7,n)*(1+W.rain*day*1.5)*(1+(W.key==='cloudy'?0.35:0)*day),_c2.setHex(0x6b685c).lerp(NHOR,n*0.75),W.flash*0.8);u.sc.value.copy(moon?MOONC:sun.color);u.glow.value=clamp((sw-0.25)/0.75,0,1)*(moon?0.22:1);
+  u.cc.value.lerp(DUSKH,dusk*0.55).multiplyScalar(lerp(0.2,1,day)).lerp(NHOR,n*0.6);u.cs.value.lerp(DUSKT,dusk*0.5).multiplyScalar(lerp(0.14,1,day)).lerp(NHOR,n*0.5);setAmbient(false,lerp(1.05,1.7,n)*(1+W.rain*day*1.0)*(1+(W.key==='cloudy'?0.35:0)*day),_c2.setHex(0x6b685c).lerp(NHOR,n*0.75),W.flash*0.8);u.sc.value.copy(moon?MOONC:sun.color);u.glow.value=clamp((sw-0.25)/0.75,0,1)*(moon?0.22:1);
   sunSpr.material.color.copy(moon?_c2.setHex(0xdfe8ff):sun.color);sunSpr.scale.setScalar(moon?64:120);if(moon)sunSpr.material.opacity=0.85*(1-W.cl*0.8);
   if(stars){stars.material.opacity=smooth(0.55,1,n)*(1-W.cl)*1.1;stars.position.copy(camera.position)}}
 
@@ -1708,10 +1708,13 @@ $('goBtn').addEventListener('click',()=>{if(!booted)return;initAudio();if(AC&&AC
   toast('Dükkânın önündesin. Motoruna bin (F), sipariş birazdan düşer.','info');msg('Kurye+','Vardiyan başladı. İyi çalışmalar! Telefonu T ile açıp kapatabilirsin. Hız Moto dükkânımızın hemen arkasında, benzinlik Barbaros Bulvarı\'nda.')});
 addEventListener('resize',()=>setSize());
 /* grafik ayarı: takılırsa kendiliğinden düşer */
-let fT=0,fN=0,fL=0,fU=0;function fpsTick(now){if(!started||paused||document.hidden){fT=0;fN=0;fL=now;return}const d=now-fL;fL=now;if(d>400||d<=0)return;fT+=d;fN++;if(fT<2500)return;const f=fN*1000/fT;fT=fN=0;
-  if(f<40){fU=-99;if(dynS>0.72){dynS=Math.max(0.7,dynS*0.87);setSize()}else if(qAuto&&f<34&&QK!=='dusuk')setQuality(QK==='yuksek'?'orta':'dusuk')}else if(f>57&&dynS<1&&++fU>3){fU=0;dynS=Math.min(1,dynS/0.9);setSize()}}
+let fT=0,fN=0,fL=0,fB=0,fS=0,fK='';/* fS: 0 izle, 1 çözünürlük düştü, 2 kalite düştü, 3 işe yaramadı: dokunma */
+function fpsTick(now){if(!started||paused||document.hidden){fT=0;fN=0;fL=now;return}const d=now-fL;fL=now;if(d>400||d<=0||fS===3)return;fT+=d;fN++;if(fT<2500)return;const f=fN*1000/fT;fT=fN=0;const better=f>fB*1.08;
+  if(fS===1&&!better&&fB){dynS=1;if(qAuto&&QK!=='dusuk'){fK=QK;fS=2;setQuality(QK==='yuksek'?'orta':'dusuk')}else{fS=3;setSize()}return}
+  if(fS===2&&!better){if(qAuto)setQuality(fK);fS=3;return}
+  if(f<42){fB=f;if(dynS>0.72){dynS=Math.max(0.7,dynS*0.85);fS=1;setSize()}else if(qAuto&&QK!=='dusuk'){fK=QK;fS=2;setQuality(QK==='yuksek'?'orta':'dusuk')}else fS=3}else fS=0}
 function gpuLevel(){try{const g=renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),n=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';if(/swiftshader|llvmpipe|basic render/i.test(n))return'dusuk';if(/intel|uhd|iris|mali|adreno|powervr|vega \d|radeon\(tm\) graphics/i.test(n))return'orta'}catch(e){}return'yuksek'}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)setQuality(b.dataset.q,true)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){fS=0;fB=0;setQuality(b.dataset.q,true)}});
 let sens=1;try{sens=+localStorage.getItem('mk_fare')||1}catch(e){}for(const r of document.querySelectorAll('.sens')){r.value=sens;r.addEventListener('input',()=>{sens=+r.value;try{localStorage.setItem('mk_fare',sens)}catch(e){}})}
 
 /* ================= döngü ================= */
