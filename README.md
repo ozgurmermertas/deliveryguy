@@ -4,7 +4,9 @@ Tarayıcıda çalışan, üçüncü şahıs kameralı 3D kurye oyunu (Three.js).
 
 ## Nasıl oynanır
 
-Oyun `scooter.glb` modelini yüklediği için bir web sunucusu üzerinden açılmalı: GitHub Pages'i aç ya da klasörde `npx serve` / `python -m http.server` çalıştırıp tarayıcıdan gir. Model yüklenemezse oyun basit kutu modelli scooter'la açılır. Three.js CDN'den yüklenir.
+Oyun model ve doku dosyalarını yüklediği için bir web sunucusu üzerinden açılmalı: GitHub Pages'i aç ya da klasörde `npx serve` / `python -m http.server` çalıştırıp tarayıcıdan gir. WebGL 2 destekleyen güncel bir Chrome, Edge veya Firefox gerekir. Three.js CDN'den yüklenir.
+
+Grafik ayarı (Düşük / Orta / Yüksek) başlangıç ekranında ve mola menüsünde (P). Elle seçilmezse oyun takıldığında kendiliğinden düşer.
 
 ## Özellikler
 
@@ -39,14 +41,20 @@ Oyun `scooter.glb` modelini yüklediği için bir web sunucusu üzerinden açıl
 | P | Duraklat |
 | N | Ses |
 
-## Modeller
-- `scooter.glb` — ilk motor (50cc teslimat scooter'ı)
-- `apt_modules.glb` — Blender'da yapılmış modüler apartman parçaları (zemin kat konut/dükkân, iki tip kat, düz ve kiremit çatı). Oyun her apartmanı kat sayısına göre bu parçaları üst üste dizerek kurar ve sıva/vurgu rengini değiştirir.
-- `kurye_karakter.glb` — Blender'da yapılmış karakter parçaları (yüzlü kafa, bıyık, kısa/uzun saç, kurye montu, sade gömlek, kollar, bacaklar, açık yüzlü kask). Hem kurye hem yayalar bu parçalardan kurulur.
-- `sehir_modelleri.glb` — Blender'da yapılmış 46 şehir modeli: apartman/ev/dükkân içleri, evler, arabalar, trafik ışıkları, park ve sokak eşyaları, ağaçlar.
-- `sehir-modelleri.b64.txt` — aynı modellerin oyunun yüklediği sıkıştırılmış hâli.
+## Dosyalar
+- `index.html`: oyunun tamamı
+- `scooter.glb`: ilk motor (50cc teslimat scooter'ı)
+- `deliveryguy_tum_modeller.blend`: oyundaki diğer bütün modeller, Blender'da açılıp düzenlenebilir. Apartman parçaları, evler, dükkânlar, benzinlik, Hız Moto, motosikletler, arabalar, karakterler, ağaçlar, park ve sokak eşyaları, feribot
+- `modeller.b64.txt`: aynı modellerin oyunun yüklediği sıkıştırılmış hâli
+- `doku_renk.jpg`, `doku_yukseklik.jpg`: 24 yüzey dokusu (sıva, tuğla, kiremit, asfalt, kaldırım, ahşap, çim…) ve kabartmaları
+- `doku_yaprak.webp`: yaprak, çimen ve çiçek kartları
 
 ## Son eklenenler
+- Dokulu, gerçekçi malzemeler: her yüzeyin kendi dokusu ve kabartması var
+- Yeni ışık sistemi: gökyüzü yansıması, köşelerde ortam gölgesi, gece ışık parlaması, motor farı, yağmurda ıslak yol ve su birikintileri
+- Yeniden yapılan modeller: benzinlik, Hız Moto (dışı ve içi), Lezzet Durağı cephesi, üç büyük motosiklet, dört araba tipi, kurye ve yayalar, vitrinler, apartman kapıları, feribot
+- Tepeler ve yamaç ormanı, dalgalı deniz, hareketli bulutlar, çimen, reklam panoları, büfe
+- Grafik kalitesi ve fare hassasiyeti ayarı, kuş ve cırcır böceği sesleri
 - Gündüz-gece döngüsü, yanan pencereler, sokak lambaları ve farlar
 - Geri sayımlı trafik ışıkları
 - Sürtünmeli çarpışma fiziği, devrilen koni/koli/çöp poşetleri
