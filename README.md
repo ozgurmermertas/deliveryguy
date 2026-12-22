@@ -48,8 +48,14 @@ Grafik ayarı (Düşük / Orta / Yüksek) başlangıç ekranında ve mola menüs
 - `modeller.b64.txt`: aynı modellerin oyunun yüklediği sıkıştırılmış hâli
 - `doku_renk.jpg`, `doku_yukseklik.jpg`: 24 yüzey dokusu (sıva, tuğla, kiremit, asfalt, kaldırım, ahşap, çim…) ve kabartmaları
 - `doku_yaprak.webp`: yaprak, çimen ve çiçek kartları
+- `sesler/`: oyundaki bütün sesler. Bir sesi değiştirmek için aynı isimle yeni dosya koymak yeterli
+- `yazi.css`: oyunun yazı tipleri (Bungee ve Saira Condensed, SIL Open Font License 1.1)
 
 ## Son eklenenler
+- Parlaklık ve ses ayarı (başlangıç ve mola ekranında)
+- Sipariş ve mesajlar telefonun üstünde bildirim olarak çıkar
+- Yeni yazı tipleri, yumuşak motor altı neonu
+- 45 yeni ses dosyası: motor, korna, zil, kapı, yağmur, çarpma, ayak sesi…
 - Dokulu, gerçekçi malzemeler: her yüzeyin kendi dokusu ve kabartması var
 - Yeni ışık sistemi: gökyüzü yansıması, köşelerde ortam gölgesi, gece ışık parlaması, motor farı, yağmurda ıslak yol ve su birikintileri
 - Yeniden yapılan modeller: benzinlik, Hız Moto (dışı ve içi), Lezzet Durağı cephesi, üç büyük motosiklet, dört araba tipi, kurye ve yayalar, vitrinler, apartman kapıları, feribot
